@@ -1,0 +1,608 @@
+const {
+  Document, Packer, Paragraph, TextRun, HeadingLevel,
+  AlignmentType, LevelFormat, BorderStyle, PageNumber,
+  TabStopType, TabStopPosition
+} = require('docx');
+const fs = require('fs');
+
+const BLUE = "1A56DB";
+const DARK = "1A1A2E";
+const GRAY = "555555";
+
+function h1(text) {
+  return new Paragraph({
+    heading: HeadingLevel.HEADING_1,
+    spacing: { before: 400, after: 120 },
+    children: [new TextRun({ text, bold: true, size: 36, color: BLUE, font: "Arial" })]
+  });
+}
+
+function h2(text) {
+  return new Paragraph({
+    heading: HeadingLevel.HEADING_2,
+    spacing: { before: 300, after: 100 },
+    children: [new TextRun({ text, bold: true, size: 28, color: DARK, font: "Arial" })]
+  });
+}
+
+function h3(text) {
+  return new Paragraph({
+    spacing: { before: 200, after: 80 },
+    children: [new TextRun({ text, bold: true, size: 24, color: DARK, font: "Arial" })]
+  });
+}
+
+function body(text, options = {}) {
+  return new Paragraph({
+    spacing: { before: 80, after: 80 },
+    children: [new TextRun({ text, size: 22, color: GRAY, font: "Arial", ...options })]
+  });
+}
+
+function label(text) {
+  return new Paragraph({
+    spacing: { before: 60, after: 40 },
+    children: [new TextRun({ text, size: 20, bold: true, color: BLUE, font: "Arial" })]
+  });
+}
+
+function bullet(text) {
+  return new Paragraph({
+    numbering: { reference: "bullets", level: 0 },
+    spacing: { before: 40, after: 40 },
+    children: [new TextRun({ text, size: 22, color: GRAY, font: "Arial" })]
+  });
+}
+
+function divider() {
+  return new Paragraph({
+    spacing: { before: 200, after: 200 },
+    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "DDDDDD", space: 1 } },
+    children: []
+  });
+}
+
+function sectionTag(text) {
+  return new Paragraph({
+    spacing: { before: 120, after: 60 },
+    children: [new TextRun({ text: `[ ${text} ]`, size: 18, bold: true, color: "AAAAAA", font: "Arial" })]
+  });
+}
+
+function meta(label, value) {
+  return new Paragraph({
+    spacing: { before: 60, after: 60 },
+    children: [
+      new TextRun({ text: `${label}: `, bold: true, size: 20, color: DARK, font: "Arial" }),
+      new TextRun({ text: value, size: 20, color: GRAY, font: "Arial" })
+    ]
+  });
+}
+
+function note(text) {
+  return new Paragraph({
+    spacing: { before: 80, after: 80 },
+    children: [new TextRun({ text: `📌 ${text}`, size: 20, italics: true, color: "888888", font: "Arial" })]
+  });
+}
+
+function space() {
+  return new Paragraph({ children: [new TextRun("")] });
+}
+
+const doc = new Document({
+  numbering: {
+    config: [{
+      reference: "bullets",
+      levels: [{
+        level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT,
+        style: { paragraph: { indent: { left: 720, hanging: 360 } } }
+      }]
+    }]
+  },
+  styles: {
+    default: { document: { run: { font: "Arial", size: 22 } } },
+    paragraphStyles: [
+      {
+        id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { size: 36, bold: true, font: "Arial", color: BLUE },
+        paragraph: { spacing: { before: 400, after: 120 }, outlineLevel: 0 }
+      },
+      {
+        id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { size: 28, bold: true, font: "Arial", color: DARK },
+        paragraph: { spacing: { before: 300, after: 100 }, outlineLevel: 1 }
+      }
+    ]
+  },
+  sections: [{
+    properties: {
+      page: {
+        size: { width: 12240, height: 15840 },
+        margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
+      }
+    },
+    children: [
+
+      // ─── COVER ───────────────────────────────────────────────
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 800, after: 200 },
+        children: [new TextRun({ text: "EtobicokeRestoration.ca", bold: true, size: 56, color: BLUE, font: "Arial" })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 100 },
+        children: [new TextRun({ text: "Complete Website Content Package", size: 28, color: DARK, font: "Arial" })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 600 },
+        children: [new TextRun({ text: "Copy. Paste. Launch.", size: 24, italics: true, color: "888888", font: "Arial" })]
+      }),
+      divider(),
+      meta("Business Name", "EtobicokeRestoration"),
+      meta("Phone", "647-746-7051"),
+      meta("Service Area", "Etobicoke & Greater Toronto Area"),
+      meta("Niche", "Water Damage Restoration"),
+      meta("Site Type", "Rank & Rent Lead Generation"),
+      divider(),
+      space(),
+
+      // ─── HOW TO USE ──────────────────────────────────────────
+      h1("How To Use This Document"),
+      body("This document contains every word you need for your website. Follow the steps below to get your site live fast."),
+      space(),
+      h3("Step 1 — Install WordPress on Hostinger"),
+      body("Log into Hostinger → hPanel → Auto Installer → WordPress. Pick your domain and install."),
+      h3("Step 2 — Install Astra Theme + Elementor"),
+      body("In WordPress admin go to Appearance → Themes → Add New → search Astra → Install & Activate. Then Plugins → Add New → Elementor → Install & Activate."),
+      h3("Step 3 — Create Each Page"),
+      body("Go to Pages → Add New. Create these 4 pages: Home, Services, About, Contact. Copy the content from each section below and paste into Elementor."),
+      h3("Step 4 — Add SEO Plugin"),
+      body("Install Rank Math (free) from Plugins → Add New. Use the meta titles and descriptions provided in each section below."),
+      h3("Step 5 — Add Your Phone Number Everywhere"),
+      body("Every page must have 647-746-7051 visible at the top and bottom. Use a sticky header with the phone number for mobile users."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // PAGE 1: HOMEPAGE
+      // ════════════════════════════════════════════════════════
+      h1("PAGE 1 — HOMEPAGE"),
+      divider(),
+
+      sectionTag("SEO SETTINGS — PASTE INTO RANK MATH"),
+      meta("Meta Title", "Water Damage Restoration Etobicoke | 24/7 Emergency Service | 647-746-7051"),
+      meta("Meta Description", "Water damage in Etobicoke? We connect you with certified local restoration specialists available 24/7. Fast response for flooding, burst pipes & mould. Call 647-746-7051 now."),
+      meta("Focus Keyword", "water damage restoration Etobicoke"),
+      divider(),
+
+      sectionTag("HERO SECTION — TOP OF PAGE"),
+      h2("Water Damage Restoration Etobicoke"),
+      h3("24/7 Emergency Response — We Connect You With Local Certified Specialists Fast"),
+      body("When water damage strikes your Etobicoke home or business, every minute counts. We connect you with trusted, certified water damage restoration specialists serving Etobicoke and the Greater Toronto Area — available 24 hours a day, 7 days a week, 365 days a year."),
+      space(),
+      label("⚡ CALL TO ACTION BUTTON:"),
+      body("Call Now: 647-746-7051", { bold: true, color: BLUE }),
+      note("Make this button large, red or bright coloured, and visible above the fold on mobile."),
+      divider(),
+
+      sectionTag("TRUST BAR — BELOW HERO"),
+      body("Add 4 icons with these labels in a horizontal row:"),
+      bullet("✅  24/7 Emergency Response"),
+      bullet("✅  Certified & Insured Specialists"),
+      bullet("✅  Free Damage Assessment"),
+      bullet("✅  Serving All of Etobicoke & GTA"),
+      divider(),
+
+      sectionTag("INTRO SECTION"),
+      h2("Etobicoke's Trusted Water Damage Restoration Referral Service"),
+      body("Water damage is one of the most stressful and time-sensitive emergencies a homeowner can face. Whether your basement is flooded after a heavy rainstorm, a pipe has burst in the middle of the night, or you have discovered mould creeping up your walls — you need help fast from someone you can trust."),
+      space(),
+      body("EtobicokeRestoration connects Etobicoke homeowners and businesses with certified, experienced water damage restoration professionals who respond quickly, work efficiently, and restore your property to its pre-damage condition."),
+      space(),
+      body("We serve all neighbourhoods across Etobicoke including Rexdale, Islington, Mimico, Long Branch, Kingsway, Humber Valley, Richview, and surrounding GTA communities. When disaster strikes, we are one phone call away."),
+      space(),
+      label("📞 Call us anytime: 647-746-7051"),
+      divider(),
+
+      sectionTag("SERVICES OVERVIEW SECTION"),
+      h2("Our Water Damage Restoration Services"),
+      body("We connect you with specialists for all types of water and moisture damage:"),
+      space(),
+      h3("🌊 Basement Flooding"),
+      body("Basement flooding is one of the most common emergencies for Etobicoke homeowners, especially during spring snowmelt and heavy summer storms. Our specialists arrive fast to extract water, dry the space, and prevent further damage."),
+      space(),
+      h3("💧 Emergency Water Extraction"),
+      body("Standing water causes structural damage and mould growth within 24 to 48 hours. Our certified partners use industrial-grade pumps and extraction equipment to remove water fast — day or night."),
+      space(),
+      h3("🔧 Burst Pipe Repair & Cleanup"),
+      body("Frozen or aging pipes can burst without warning, releasing hundreds of gallons of water into your home. We coordinate fast response for pipe-related water damage across Etobicoke."),
+      space(),
+      h3("🚽 Sewage Backup Cleanup"),
+      body("Sewage backups are a serious health hazard requiring immediate professional attention. Our specialists are equipped with the protective gear and biohazard training to handle sewage cleanup safely and thoroughly."),
+      space(),
+      h3("🍄 Mould Remediation"),
+      body("Mould can begin growing within 24 to 48 hours of water damage. Left untreated, it causes serious health issues and structural deterioration. We connect you with certified mould remediation specialists in Etobicoke."),
+      space(),
+      h3("🔥 Fire & Smoke Damage Restoration"),
+      body("Water damage often follows fire damage from firefighting efforts. Our partners handle both fire and water damage restoration to get your property fully restored."),
+      space(),
+      label("📞 Call for a free assessment: 647-746-7051"),
+      divider(),
+
+      sectionTag("WHY CHOOSE US SECTION"),
+      h2("Why Etobicoke Homeowners Call Us First"),
+      bullet("Fast local response — specialists based in and around Etobicoke"),
+      bullet("Certified professionals — IICRC certified restoration technicians"),
+      bullet("24/7 availability — emergencies do not wait for business hours"),
+      bullet("Free damage assessment — no obligation, no surprise fees"),
+      bullet("Insurance claim assistance — we help you navigate the process"),
+      bullet("Full restoration — we don't just dry, we fully restore"),
+      divider(),
+
+      sectionTag("SERVICE AREA SECTION"),
+      h2("Serving All of Etobicoke & Surrounding GTA"),
+      body("We proudly connect homeowners and businesses with water damage specialists across:"),
+      bullet("Etobicoke (all neighbourhoods)"),
+      bullet("Rexdale & North Etobicoke"),
+      bullet("Islington Village"),
+      bullet("Mimico & Long Branch"),
+      bullet("The Kingsway & Humber Valley"),
+      bullet("Richview & Thistletown"),
+      bullet("Mississauga"),
+      bullet("Brampton"),
+      bullet("North York"),
+      bullet("Toronto West End"),
+      divider(),
+
+      sectionTag("EMERGENCY CTA SECTION — BOTTOM OF PAGE"),
+      h2("Water Damage Emergency? Call Right Now."),
+      body("Do not wait. Every hour of delay allows water to penetrate deeper into walls, floors, and foundations — increasing damage and cost. Our specialists are standing by 24/7 to respond to your emergency anywhere in Etobicoke."),
+      space(),
+      label("📞 647-746-7051 — Available 24 Hours a Day"),
+      body("Free damage assessment. Fast response. Certified specialists. Call now."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // PAGE 2: SERVICES
+      // ════════════════════════════════════════════════════════
+      h1("PAGE 2 — SERVICES PAGE"),
+      divider(),
+
+      sectionTag("SEO SETTINGS"),
+      meta("Meta Title", "Water Damage Restoration Services Etobicoke | Flooding, Mould, Sewage | 647-746-7051"),
+      meta("Meta Description", "Full water damage restoration services in Etobicoke. Basement flooding, burst pipes, mould remediation, sewage backup & more. 24/7 emergency response. Call 647-746-7051."),
+      meta("Focus Keyword", "water damage restoration services Etobicoke"),
+      divider(),
+
+      sectionTag("PAGE CONTENT"),
+      h2("Water Damage Restoration Services in Etobicoke"),
+      body("EtobicokeRestoration connects you with certified specialists for every type of water and moisture damage emergency across Etobicoke and the GTA. Below are the services we cover."),
+      space(),
+
+      h3("Basement Flooding & Water Extraction"),
+      body("Basement flooding is the most common water emergency for Etobicoke homeowners. Older homes throughout the area are especially vulnerable due to aging drainage systems, clay soil that retains moisture, and proximity to the Humber River and Etobicoke Creek."),
+      body("Our specialists respond within hours to extract standing water, deploy industrial dehumidifiers and air movers, and begin the drying process immediately. Fast action prevents structural damage, floor warping, and mould growth."),
+      label("Services include:"),
+      bullet("Water extraction and removal"),
+      bullet("Structural drying and dehumidification"),
+      bullet("Moisture testing and monitoring"),
+      bullet("Subfloor and foundation assessment"),
+      space(),
+
+      h3("Burst Pipe & Plumbing Leak Cleanup"),
+      body("Toronto winters are hard on pipes. Freeze-thaw cycles, aging infrastructure, and sudden temperature drops cause pipes to burst throughout Etobicoke every year. A burst pipe can release hundreds of gallons of water into your walls and floors within minutes."),
+      body("We connect you with specialists who handle the full scope — from emergency water shutoff coordination to complete structural drying and restoration."),
+      space(),
+
+      h3("Sewage Backup Cleanup"),
+      body("Sewage backups are among the most serious water emergencies a homeowner can face. Raw sewage contains bacteria, viruses, and other pathogens that pose significant health risks. This is not a cleanup job for untrained individuals."),
+      body("Our certified partners are equipped with the proper biohazard training, protective equipment, and commercial-grade disinfectants to safely restore your property after a sewage backup."),
+      space(),
+
+      h3("Mould Remediation"),
+      body("Mould begins growing within 24 to 48 hours of water damage. By the time you can see or smell it, mould may have already spread behind walls and under floors. Exposure causes respiratory issues, allergic reactions, and long-term health complications."),
+      body("Our IICRC-certified mould remediation specialists use containment protocols, HEPA filtration, and EPA-approved treatments to safely remove mould and prevent recurrence."),
+      space(),
+
+      h3("Storm & Flood Damage Restoration"),
+      body("Severe storms in the GTA frequently overwhelm municipal drainage systems, causing flooding across Etobicoke. Whether from overland flooding, sump pump failure, or window well overflow, storm-related water damage requires immediate professional attention."),
+      space(),
+
+      h3("Fire & Smoke Damage Restoration"),
+      body("Water damage from firefighting efforts often compounds the damage caused by a fire. Our partners handle comprehensive restoration covering both fire and water damage — ceiling to floor, structure to contents."),
+      space(),
+
+      h3("Contents & Personal Property Restoration"),
+      body("Water damage does not just affect your structure. Furniture, electronics, documents, and personal belongings can often be restored if treated quickly by professionals with the right equipment."),
+      space(),
+
+      label("📞 Call for a free assessment: 647-746-7051"),
+      body("Available 24 hours a day, 7 days a week across Etobicoke and the GTA."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // PAGE 3: ABOUT
+      // ════════════════════════════════════════════════════════
+      h1("PAGE 3 — ABOUT PAGE"),
+      divider(),
+
+      sectionTag("SEO SETTINGS"),
+      meta("Meta Title", "About EtobicokeRestoration | Local Water Damage Specialists | 647-746-7051"),
+      meta("Meta Description", "EtobicokeRestoration connects Etobicoke homeowners with certified water damage specialists. Fast local response, 24/7 availability. Learn more about who we are."),
+      meta("Focus Keyword", "water damage restoration Etobicoke"),
+      divider(),
+
+      sectionTag("PAGE CONTENT"),
+      h2("About EtobicokeRestoration"),
+      body("EtobicokeRestoration was built with one goal in mind: to make sure that when Etobicoke homeowners face a water damage emergency, they can reach a certified professional fast — without wasting precious time searching through listings, reading reviews, and making phone calls."),
+      space(),
+      body("Water damage is time-sensitive. Every hour matters. Mould begins growing within 24 to 48 hours. Floors warp, drywall deteriorates, and structural damage compounds the longer water sits. We exist to eliminate the delay between a homeowner's emergency and a professional's arrival."),
+      space(),
+
+      h2("What We Do"),
+      body("EtobicokeRestoration is a local referral and lead connection service. We work with a network of certified, insured, and experienced water damage restoration professionals serving Etobicoke and the Greater Toronto Area."),
+      body("When you call us, we connect you with the right specialist for your specific situation — whether that is a flooded basement, a burst pipe, a sewage backup, or mould discovered after recent water damage."),
+      space(),
+
+      h2("Our Service Standards"),
+      body("Every specialist we work with meets the following standards:"),
+      bullet("IICRC certified restoration technicians"),
+      bullet("Fully licensed and insured"),
+      bullet("24/7 emergency availability"),
+      bullet("GTA local — fast response times across Etobicoke"),
+      bullet("Experience with insurance claim processes"),
+      space(),
+
+      h2("Serving Etobicoke & The GTA"),
+      body("We are proud to serve homeowners and businesses across all of Etobicoke and surrounding areas including Mississauga, Brampton, North York, and Toronto's west end. We understand the local landscape — from the aging homes of Rexdale to the waterfront properties of Mimico — and we connect you with specialists who know this area."),
+      space(),
+
+      label("📞 Call us anytime: 647-746-7051"),
+      body("We are available 24 hours a day, 7 days a week. No bots, no hold music — just fast connection to a local professional who can help."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // PAGE 4: CONTACT
+      // ════════════════════════════════════════════════════════
+      h1("PAGE 4 — CONTACT PAGE"),
+      divider(),
+
+      sectionTag("SEO SETTINGS"),
+      meta("Meta Title", "Contact EtobicokeRestoration | 24/7 Water Damage Help | 647-746-7051"),
+      meta("Meta Description", "Contact EtobicokeRestoration for 24/7 emergency water damage restoration in Etobicoke. Call 647-746-7051 now or fill out our form for a free assessment."),
+      meta("Focus Keyword", "water damage restoration Etobicoke contact"),
+      divider(),
+
+      sectionTag("PAGE CONTENT"),
+      h2("Contact EtobicokeRestoration"),
+      body("Dealing with water damage right now? Do not wait. Call us immediately for the fastest response."),
+      space(),
+
+      h3("📞 Call or Text Us — 24/7"),
+      body("647-746-7051", { bold: true, size: 32, color: BLUE }),
+      body("We answer around the clock. Emergency calls are answered immediately and connected to an available specialist."),
+      space(),
+
+      h3("📋 Request a Free Assessment"),
+      body("Not an emergency but need an assessment? Fill out the form below and we will connect you with a local specialist within 2 hours during business hours."),
+      space(),
+      label("CONTACT FORM FIELDS — Add these in Elementor Form widget:"),
+      bullet("Full Name (required)"),
+      bullet("Phone Number (required)"),
+      bullet("Email Address (required)"),
+      bullet("Address / Location of Damage (required)"),
+      bullet("Type of Damage — dropdown: Basement Flooding / Burst Pipe / Mould / Sewage Backup / Storm Damage / Other"),
+      bullet("Describe the situation (text area)"),
+      bullet("How urgent is this? — dropdown: Emergency (now) / Today / Within a few days"),
+      bullet("Submit Button: Get My Free Assessment"),
+      note("Install WPForms (free) or use Elementor's built-in form widget for this."),
+      space(),
+
+      h3("⏱ Response Times"),
+      bullet("Emergency calls: Immediate — specialist dispatched within 60 minutes"),
+      bullet("Form submissions (urgent): Response within 2 hours"),
+      bullet("Form submissions (non-urgent): Response within 24 hours"),
+      space(),
+
+      h3("📍 Areas We Serve"),
+      body("Etobicoke, Rexdale, Islington, Mimico, Long Branch, Kingsway, Humber Valley, Richview, North York, Mississauga, Brampton, and all surrounding GTA communities."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // BONUS: BLOG POST 1
+      // ════════════════════════════════════════════════════════
+      h1("BONUS — BLOG POST 1"),
+      body("Publish this as your first blog post in Week 2. Target keyword included."),
+      divider(),
+
+      sectionTag("SEO SETTINGS"),
+      meta("Meta Title", "What To Do In The First Hour After Basement Flooding in Etobicoke"),
+      meta("Meta Description", "Basement flooding in Etobicoke? The first hour is critical. Here is exactly what to do — and what to avoid — to minimize damage and protect your family."),
+      meta("Focus Keyword", "basement flooding Etobicoke"),
+      meta("Suggested URL", "/blog/what-to-do-after-basement-flooding-etobicoke"),
+      divider(),
+
+      h2("What To Do In The First Hour After Basement Flooding in Etobicoke"),
+      space(),
+      body("Your basement is flooded. Water is rising. Your heart is pounding. What do you do?"),
+      body("The first 60 minutes after discovering basement flooding in your Etobicoke home are the most critical. The actions you take — and the mistakes you avoid — in that first hour will determine how much damage your home sustains and how much your restoration will cost."),
+      body("Here is exactly what to do."),
+      space(),
+
+      h3("Step 1 — Do Not Enter Standing Water"),
+      body("Before you rush downstairs, stop. If there is standing water in your basement, do not enter until the electricity is confirmed off. Water and live electrical circuits are a lethal combination. Go to your main electrical panel and shut off power to the basement before stepping foot in the water."),
+      body("If your panel is in the basement and you cannot safely reach it, call your utility company or a licensed electrician immediately. Do not risk your life for property."),
+      space(),
+
+      h3("Step 2 — Identify and Stop the Source"),
+      body("Once it is safe to enter, identify where the water is coming from. Common sources in Etobicoke homes include:"),
+      bullet("Sump pump failure — Etobicoke's clay-heavy soil means sump pumps work overtime during spring thaw"),
+      bullet("Municipal backup — aging municipal systems in parts of Etobicoke frequently overflow during heavy rain"),
+      bullet("Burst or leaking pipes — especially common in winter"),
+      bullet("Window well overflow — heavy rain overwhelms window well drains"),
+      bullet("Foundation cracks — water seeping through the foundation"),
+      body("If you can safely stop the source — shutting off a water valve, for example — do so immediately. If it is a municipal backup or foundation issue, there may be nothing you can do to stop the flow, so focus on protecting your belongings."),
+      space(),
+
+      h3("Step 3 — Call a Restoration Professional Immediately"),
+      body("This is the most important step. Call a certified water damage restoration company before you do anything else. Here is why:"),
+      bullet("Professionals have industrial-grade equipment that removes water 10x faster than a shop vac"),
+      bullet("Mould begins growing within 24 to 48 hours — speed of drying is everything"),
+      bullet("A professional assessment documents the damage for your insurance claim"),
+      bullet("DIY drying almost always leaves moisture trapped in walls and subfloor — leading to mould"),
+      body("EtobicokeRestoration connects you with certified local specialists available 24/7. Call 647-746-7051 right now."),
+      space(),
+
+      h3("Step 4 — Move Valuables and Document Everything"),
+      body("While you wait for the restoration team to arrive, do the following:"),
+      bullet("Take photos and video of all damage before moving anything — your insurance company needs this"),
+      bullet("Move furniture, electronics, and valuables to dry areas if safe to do so"),
+      bullet("Remove rugs and anything else sitting in water — the longer they soak, the less salvageable they are"),
+      bullet("Do not use household fans yet — improper air circulation can spread mould spores"),
+      space(),
+
+      h3("Step 5 — Call Your Insurance Company"),
+      body("Most homeowner insurance policies in Ontario cover sudden and accidental water damage including burst pipes. Overland flooding and sewer backup coverage depends on your specific policy and any riders you have added."),
+      body("Call your insurance provider to report the claim. Take note of your claim number and the name of your adjuster. A professional restoration company can help you navigate this process and ensure your claim is properly documented."),
+      space(),
+
+      h3("What NOT To Do In The First Hour"),
+      bullet("Do not enter water without confirming electricity is off"),
+      bullet("Do not use a regular vacuum to remove water — use a wet/dry vac at minimum"),
+      bullet("Do not run your HVAC system — it can spread mould spores through your ductwork"),
+      bullet("Do not throw anything away before documenting it — you may need it for your insurance claim"),
+      bullet("Do not wait to call a professional — every hour of delay means more damage"),
+      space(),
+
+      h3("The Bottom Line"),
+      body("Basement flooding in Etobicoke is stressful, but acting fast and smart in the first hour dramatically reduces the damage, cost, and recovery time. Shut off electricity, stop the source if possible, call a professional immediately, document everything, and contact your insurance company."),
+      space(),
+      body("EtobicokeRestoration connects Etobicoke homeowners with certified water damage restoration specialists 24 hours a day. If your basement is flooding right now, call 647-746-7051 immediately."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // BONUS: BLOG POST 2
+      // ════════════════════════════════════════════════════════
+      h1("BONUS — BLOG POST 2"),
+      divider(),
+
+      sectionTag("SEO SETTINGS"),
+      meta("Meta Title", "How Much Does Water Damage Restoration Cost in Etobicoke? (2025 Guide)"),
+      meta("Meta Description", "Wondering what water damage restoration costs in Etobicoke? We break down real price ranges for flooding, mould, burst pipes and more. Plus what insurance covers."),
+      meta("Focus Keyword", "water damage restoration cost Etobicoke"),
+      meta("Suggested URL", "/blog/water-damage-restoration-cost-etobicoke"),
+      divider(),
+
+      h2("How Much Does Water Damage Restoration Cost in Etobicoke? (2025 Guide)"),
+      space(),
+      body("One of the first questions Etobicoke homeowners ask after discovering water damage is: how much is this going to cost me?"),
+      body("The honest answer is that it depends on the type of damage, the size of the affected area, and how quickly you act. Below we break down realistic cost ranges for the most common water damage scenarios in Etobicoke, along with what your insurance may cover."),
+      space(),
+
+      h3("Average Water Damage Restoration Costs in Etobicoke"),
+      space(),
+      body("Basement flooding (minor — less than 500 sq ft): $1,500 — $3,500", { bold: true }),
+      body("This covers water extraction, structural drying, and basic cleanup for a small flooded area with no mould or structural damage."),
+      space(),
+      body("Basement flooding (moderate — 500-1,500 sq ft): $3,500 — $8,000", { bold: true }),
+      body("Larger affected areas requiring more equipment, longer drying times, and possible drywall or flooring removal."),
+      space(),
+      body("Burst pipe water damage: $2,000 — $10,000+", { bold: true }),
+      body("Highly variable depending on where the pipe burst and how long the water ran before discovery. Wall cavities and ceilings affected by a burst pipe significantly increase cost."),
+      space(),
+      body("Sewage backup cleanup: $3,000 — $12,000", { bold: true }),
+      body("Sewage backups require biohazard level cleanup, specialized equipment, and thorough disinfection — which drives up cost significantly compared to clean water damage."),
+      space(),
+      body("Mould remediation: $1,500 — $6,000+", { bold: true }),
+      body("Depends on the extent and location of mould growth. Mould in wall cavities or under flooring is significantly more expensive to remediate than surface mould."),
+      space(),
+
+      h3("What Affects the Final Cost?"),
+      bullet("Speed of response — the faster professionals arrive, the less damage occurs"),
+      bullet("Type of water — clean water costs less to remediate than grey or black water"),
+      bullet("Size of affected area — more square footage means more equipment and labour time"),
+      bullet("Structural damage — if walls and floors need replacing, costs increase significantly"),
+      bullet("Mould presence — mould adds cost and requires specialized treatment"),
+      space(),
+
+      h3("Does Insurance Cover Water Damage Restoration in Ontario?"),
+      body("This is where it gets nuanced. Ontario homeowner insurance policies typically cover:"),
+      bullet("Sudden and accidental water damage (burst pipes, appliance failures)"),
+      bullet("Sewer backup — if you have purchased this rider"),
+      bullet("Overland flooding — only if you have purchased overland water coverage"),
+      space(),
+      body("Standard policies typically do not cover gradual leaks, maintenance-related issues, or flooding from bodies of water unless you have the specific riders. Contact your insurer immediately to understand your coverage."),
+      space(),
+
+      h3("How To Keep Costs Down"),
+      bullet("Call a professional immediately — every hour of delay increases damage"),
+      bullet("Document everything with photos before cleanup begins — critical for insurance"),
+      bullet("Do not attempt DIY drying with household fans — you will miss moisture in walls"),
+      bullet("Get a written estimate before work begins"),
+      space(),
+
+      body("EtobicokeRestoration connects you with certified water damage restoration specialists across Etobicoke offering free damage assessments. Call 647-746-7051 to get a local professional to your property fast."),
+      divider(),
+      space(),
+
+      // ════════════════════════════════════════════════════════
+      // FINAL CHECKLIST
+      // ════════════════════════════════════════════════════════
+      h1("LAUNCH CHECKLIST"),
+      body("Before you go live, make sure every item below is checked off:"),
+      space(),
+      h3("Technical"),
+      bullet("WordPress installed and running"),
+      bullet("Astra theme activated"),
+      bullet("Elementor installed"),
+      bullet("Rank Math SEO plugin installed"),
+      bullet("WPForms or Elementor form set up on Contact page"),
+      bullet("Site loads in under 3 seconds (test at pagespeed.web.dev)"),
+      bullet("Site is mobile responsive (check on your phone)"),
+      bullet("SSL certificate active (https:// not http://)"),
+      space(),
+      h3("Content"),
+      bullet("Homepage live with all sections"),
+      bullet("Services page live"),
+      bullet("About page live"),
+      bullet("Contact page live with working form"),
+      bullet("Phone number 647-746-7051 visible on every page"),
+      bullet("Meta titles and descriptions added via Rank Math on every page"),
+      space(),
+      h3("Local SEO"),
+      bullet("Google Business Profile live and verified"),
+      bullet("Website URL added to GBP"),
+      bullet("20+ citation sites submitted (Yelp, YellowPages.ca, HomeStars, etc.)"),
+      bullet("NAP (Name, Address, Phone) identical across all citations"),
+      space(),
+      h3("First Week After Launch"),
+      bullet("Submit sitemap to Google Search Console"),
+      bullet("Request indexing for all 4 pages in Search Console"),
+      bullet("Publish Blog Post 1"),
+      bullet("Begin cold outreach to 10 restoration companies"),
+      bullet("Start building backlinks"),
+      space(),
+      label("📞 Your number: 647-746-7051"),
+      label("🌐 Your site: EtobicokeRestoration.ca"),
+      space(),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 400, after: 200 },
+        children: [new TextRun({ text: "You built this. Now launch it. 🚀", bold: true, size: 32, color: BLUE, font: "Arial" })]
+      }),
+    ]
+  }]
+});
+
+Packer.toBuffer(doc).then(buffer => {
+  fs.writeFileSync('/mnt/user-data/outputs/EtobicokeRestoration_Website.docx', buffer);
+  console.log('Done!');
+}).catch(console.error);
